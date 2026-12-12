@@ -30,22 +30,23 @@ jobs:
       - name: Checkout
         uses: actions/checkout@v4
 
-      - name: Assemble publish directory
-        run: |
-          mkdir _site
-          # Only ship the site itself: html, css, js, assets, pages, and SEO files
-          cp index.html sitemap.xml robots.txt _site/
-          cp google90204ddbeb9f3cf5.html _site/   # Search Console verification
-          cp -r assets css js projects resume _site/
-          touch _site/.nojekyll
-
       - name: Configure Pages
         uses: actions/configure-pages@v5
 
+      # scripts/build_site.sh is the single publish allow-list. It writes _site/ and
+      # $RUNNER_TEMP/artifact.tar and fails if required files (e.g. .well-known/discord)
+      # are missing. We tar ourselves because actions/upload-pages-artifact@v4 excludes
+      # every dotfile/dot-dir with no opt-out, which would silently drop .well-known/.
+      - name: Build site and Pages artifact
+        run: bash scripts/build_site.sh _site
+
       - name: Upload site artifact
-        uses: actions/upload-pages-artifact@v3
+        uses: actions/upload-artifact@v4
         with:
-          path: _site
+          name: github-pages
+          path: ${{ runner.temp }}/artifact.tar
+          retention-days: 1
+          if-no-files-found: error
 
       - name: Deploy
         id: deployment

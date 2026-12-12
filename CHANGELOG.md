@@ -2,6 +2,34 @@
 
 All notable changes to this project are documented in this file.
 
+## [v2.2.0] 2026-12-12
+
+Summary: Discord domain verification over HTTPS, dotfile-safe Pages deploys, expanded CI checks, and Claude Code skills
+
+### Deployment
+- Added `.well-known/discord` for Discord domain verification, served at `https://saqibbedar.github.io/.well-known/discord`.
+- Added `scripts/build_site.sh`: the single publish allow-list. It builds `_site/` and the Pages `artifact.tar`, and fails if required files (`index.html`, `.well-known/discord`, Search Console file) are missing.
+- `deploy.yml`: replaced `actions/upload-pages-artifact@v3` with `build_site.sh` + `actions/upload-artifact@v4` (artifact `github-pages`). `upload-pages-artifact@v4` excludes all dotfiles and dot-directories with no opt-out, which would silently drop `.well-known/`.
+- Removed the redundant `.nojekyll` (Jekyll never runs under Actions-based Pages deploys).
+
+### CI & Tooling
+- Added `scripts/validate_seo.py`: checks that every public page is in `sitemap.xml` and vice versa, that canonical URLs match sitemap URLs, and that every JSON-LD block parses.
+- `ci.yml`: added SEO validation and a deploy dry-run step. `.well-known/discord` is now a required file.
+- `scripts/validate_release.py`: `.well-known/discord` is now a required file.
+- `Justfile`: added `val_seo`, `build`, and an aggregate `check` recipe.
+- `.gitignore`: ignore local build output (`_site/`, `artifact.tar`) and `.claude/settings.local.json`.
+
+### SEO
+- Added `projects/online-student-portal-system.html` to `sitemap.xml`. It was linked from the homepage and JSON-LD but missing from the sitemap.
+
+### Claude Code Skills
+- Moved `add-project-page`, `homepage-content`, and `seo-structured-data` from `.gemini/skills/` to `.claude/skills/`.
+- Rewrote them with trigger-oriented descriptions, verified against the current codebase (favicon, `js/projects.js` usage, `--frame-width`, mobile-menu sync, verification steps).
+- Added a `deploy-static-files` skill documenting the publish allow-list and the dotfile pitfall.
+
+### Documentation
+- Updated `README.md`, `CONTRIBUTING.md`, and `docs/GUIDE.md` with the new scripts, `just` recipes, `.well-known/`, `.claude/skills/`, and the revised deploy pipeline.
+
 ## [v2.1.1] 2026-10-15
 
 Summary: Developer tooling, template reproducibility guide, contribution guidelines, and CI/CD security scanning

@@ -39,7 +39,8 @@ The site is **purely static**: no frameworks, no bundler, and zero dependencies 
 - **Automated CI/CD & Security:**
   - Automated GitHub Pages deployment on push to `main`.
   - Tagged release pipeline on push to `release` via `.github/release.toml`.
-  - PR quality and vulnerability scanning using **Gitleaks** and **Trivy `v0.36.0`**.
+  - PR quality and vulnerability scanning using **Gitleaks** and **Trivy `v0.36.0`**, plus SEO validation and a deploy dry-run.
+  - Serves `.well-known/` (e.g. Discord domain verification) despite `upload-pages-artifact@v4` excluding dotfiles.
 - **Developer Tooling:** Built-in [`Justfile`](Justfile) recipes and Python validation scripts for local pre-commit checks.
 
 ---
@@ -79,9 +80,15 @@ The site is **purely static**: no frameworks, no bundler, and zero dependencies 
 │   └── resume.html              # Online LaTeX-style resume page
 ├── docs/
 │   └── GUIDE.md                 # Detailed template customization & workflow guide
+├── .well-known/
+│   └── discord                  # Discord domain verification (served over HTTPS)
+├── .claude/
+│   └── skills/                  # Claude Code skills (project page, homepage, SEO, deploy)
 ├── scripts/
+│   ├── build_site.sh                    # Publish allow-list: builds _site/ + Pages artifact
 │   ├── validate_html_internal_links.py  # Local internal link validator
-│   └── validate_release.py              # Local TOML & asset checker
+│   ├── validate_release.py              # Local TOML & asset checker
+│   └── validate_seo.py                  # Sitemap coverage, canonicals, JSON-LD checks
 ├── .github/
 │   ├── release.toml             # Release versioning and notes config
 │   └── workflows/
@@ -120,12 +127,17 @@ Run the test suite locally before pushing:
 
 ```bash
 # Using Just runner
+just check          # Runs everything below in one go
 just val_html       # Verifies all internal page links
 just val_release    # Validates release.toml and static assets
+just val_seo        # Sitemap coverage, canonical URLs, JSON-LD validity
+just build          # Deploy dry-run: builds _site/ + artifact.tar like CI does
 
-# Or run directly via Python
+# Or run directly
 python3 scripts/validate_html_internal_links.py
 python3 scripts/validate_release.py
+python3 scripts/validate_seo.py
+bash scripts/build_site.sh _site
 ```
 
 ---

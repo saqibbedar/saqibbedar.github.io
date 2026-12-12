@@ -61,14 +61,19 @@ Before committing your changes, run the local validation suite:
 
 Using [`just`](https://github.com/casey/just):
 ```bash
+just check          # Runs all checks below
 just val_html       # Validates that all internal local HTML links resolve
 just val_release    # Checks required assets and release configuration
+just val_seo        # Sitemap coverage, canonical URLs, JSON-LD validity
+just build          # Deploy dry-run: builds _site/ + artifact.tar
 ```
 
-Or using standard Python:
+Or without `just`:
 ```bash
 python3 scripts/validate_html_internal_links.py
 python3 scripts/validate_release.py
+python3 scripts/validate_seo.py
+bash scripts/build_site.sh _site
 ```
 
 ---
