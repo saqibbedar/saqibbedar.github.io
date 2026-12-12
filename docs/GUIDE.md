@@ -52,7 +52,9 @@ saqibbedar.github.io/
 ├── resume/
 │   └── resume.html              # Dedicated online resume
 ├── docs/                        # Template and architecture guides
-├── scripts/                     # Pre-push validation scripts (Python)
+├── .well-known/                 # Domain verification files (e.g. discord), deployed as-is
+├── .claude/skills/              # Claude Code skills for editing this site
+├── scripts/                     # build_site.sh (publish allow-list) + validation scripts
 ├── .github/
 │   ├── release.toml             # Release version, tag, and changelog metadata
 │   └── workflows/
@@ -123,6 +125,15 @@ just val_html
 
 # Validate release.toml syntax and check all required static assets
 just val_release
+
+# Sitemap coverage, canonical URLs, and JSON-LD validity
+just val_seo
+
+# Deploy dry-run: build _site/ and artifact.tar exactly as deploy.yml does
+just build
+
+# All of the above
+just check
 ```
 
 ### Standalone Python Validation Scripts
@@ -130,6 +141,8 @@ If `just` is not installed, you can execute the Python scripts directly:
 ```bash
 python3 scripts/validate_html_internal_links.py
 python3 scripts/validate_release.py
+python3 scripts/validate_seo.py
+bash scripts/build_site.sh _site
 ```
 
 ### Docker Preview
@@ -145,7 +158,8 @@ Visit `http://localhost:8080` to verify asset loading, caching, and font renderi
 
 ### 1. Deployment Workflow (`deploy.yml`)
 - **Trigger:** Automatic on `push` to `main` (and manual `workflow_dispatch`).
-- **Action:** Gathers static site assets into `_site/`, creates a `.nojekyll` file to bypass Jekyll, uploads the site artifact, and deploys directly to GitHub Pages.
+- **Action:** Runs `scripts/build_site.sh`, the single publish allow-list, to build `_site/` and the Pages `artifact.tar`, then uploads it with `actions/upload-artifact@v4` (as `github-pages`) and deploys with `actions/deploy-pages@v4`. Jekyll never runs, so no `.nojekyll` is needed.
+- **Why not `upload-pages-artifact@v4`:** it excludes all dotfiles/dot-directories with no opt-out, which would silently drop `.well-known/`. To serve a new top-level file or folder, add it to `scripts/build_site.sh`.
 - **Permissions:** Restricted to `contents: read`, `pages: write`, and `id-token: write`.
 
 ### 2. Release Automation (`release.yml`)
@@ -155,5 +169,5 @@ Visit `http://localhost:8080` to verify asset loading, caching, and font renderi
 
 ### 3. PR Quality & Security Checks (`ci.yml`)
 - **Trigger:** Automatic on `pull_request` targeting `main` or `release`.
-- **Job 1 (Lint & Structure):** Validates `.github/release.toml` schema, checks for missing publishing assets, and verifies internal HTML links.
+- **Job 1 (Lint & Structure):** Validates `.github/release.toml` schema, checks for missing publishing assets (including `.well-known/discord`), verifies internal HTML links, runs `scripts/validate_seo.py`, and does a deploy dry-run with `scripts/build_site.sh`.
 - **Job 2 (Security):** Runs **Gitleaks** to catch committed secrets/tokens and **Trivy `v0.36.0`** to detect misconfigurations and security vulnerabilities before code is merged.

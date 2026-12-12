@@ -1,6 +1,7 @@
 # Workflow: CI & Security Checks
 # PR quality and security checks:
-#   Job 1: lint - Validates .github/release.toml, required static files, and internal HTML links.
+#   Job 1: lint - Validates .github/release.toml, required static files, internal HTML links,
+#          SEO consistency (scripts/validate_seo.py), and a deploy dry-run (scripts/build_site.sh).
 #   Job 2: security - Gitleaks (secret scanning) and Trivy (vulnerability/misconfiguration scan).
 name: CI & Security Checks
 
@@ -57,6 +58,7 @@ jobs:
               "sitemap.xml",
               "robots.txt",
               "google90204ddbeb9f3cf5.html",
+              ".well-known/discord",
           ]
           for rf in required_files:
               if not Path(rf).exists():
@@ -103,6 +105,12 @@ jobs:
           else:
               print("✓ All local HTML page references resolve cleanly.")
           EOF
+
+      - name: Validate SEO (sitemap coverage, canonicals, JSON-LD)
+        run: python3 scripts/validate_seo.py
+
+      - name: Deploy dry-run (build Pages artifact exactly as deploy.yml does)
+        run: bash scripts/build_site.sh "$RUNNER_TEMP/_site" "$RUNNER_TEMP/artifact.tar"
 
   security:
     name: Vulnerability & Secret Scanning

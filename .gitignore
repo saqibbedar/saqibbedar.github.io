@@ -1,2 +1,9 @@
 .vscode
 .antigravity
+
+# Local build output (just build)
+_site/
+artifact.tar
+
+# Claude Code personal settings
+.claude/settings.local.json

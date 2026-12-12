@@ -1,12 +1,13 @@
-version = "2.1.1"
-tag = "v2.1.1"
-title = "v2.1.1 — Developer Tooling & Template Documentation"
+version = "2.2.0"
+tag = "v2.2.0"
+title = "v2.2.0 — Domain Verification, Deploy Hardening & Claude Code Skills"
 description = """
-### Developer Tooling & Template Documentation
+### Domain Verification, Deploy Hardening & Claude Code Skills
 
-- **Template Documentation**: Added comprehensive `docs/GUIDE.md` detailing how to adapt, customize, and deploy this portfolio template.
-- **Contribution Guidelines**: Added `CONTRIBUTING.md` outlining bug reporting, accessibility best practices, local testing, and pull request workflows.
-- **README Overhaul**: Completely updated `README.md` with modernized badges, updated file tree, local preview options (Python and Docker), and developer guides.
-- **Local Developer Tooling**: Added `Justfile` automation (`val_html`, `val_release`) backed by modular Python verification scripts in `scripts/`.
-- **CI/CD Architecture**: Decoupled GitHub Pages deployments (push to `main`) from release automation (push to `release`), with automated pull request security audits via Gitleaks and Trivy `v0.36.0`.
+- **Discord Domain Verification**: `.well-known/discord` is now deployed and served over HTTPS.
+- **Pages Deploy Hardening**: Replaced `actions/upload-pages-artifact` with a project-owned `scripts/build_site.sh` plus `actions/upload-artifact@v4`, because `upload-pages-artifact@v4` silently drops dot-directories such as `.well-known/`. The script is the single publish allow-list and fails the deploy if required files are missing.
+- **CI Coverage**: Pull requests now run SEO validation (sitemap coverage, canonical URLs, JSON-LD) and a full deploy dry-run.
+- **SEO Fix**: Added the Online Student Portal System case study to `sitemap.xml`.
+- **Developer Tooling**: New `just check`, `just val_seo`, and `just build` recipes.
+- **Claude Code Skills**: Migrated project skills from `.gemini/skills` to `.claude/skills`, verified them against the codebase, and added a `deploy-static-files` skill.
 """
